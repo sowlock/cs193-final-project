@@ -31,6 +31,51 @@ public class GameFrame extends JFrame {
     private final JButton pauseButton;
     private final Timer gravity;
 
+    public GameFrame() {
+        super("Java Tetris");
+        game = new GameEngine();
+        gamePanel = new GamePanel(game);
+        scoreLabel = new JLabel();
+        stateLabel = new JLabel();
+        pauseButton = new JButton("Pause");
+
+        
+        gravity = new Timer(FALL_INTERVAL_MS, event -> {
+            game.tick();
+            refresh();
+        });
+
+        JPanel content = new JPanel(new BorderLayout(16, 0));
+        content.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        content.add(gamePanel, BorderLayout.CENTER);
+        content.add(createSidebar(), BorderLayout.EAST);
+        setContentPane(content);
+
+        bindKey("LEFT", "moveLeft", () -> game.moveLeft());
+        bindKey("RIGHT", "moveRight", () -> game.moveRight());
+        bindKey("UP", "rotate", () -> game.rotateClockwise());
+        bindKey("DOWN", "softDrop", () -> game.softDrop());
+        bindKey("P", "pause", () -> togglePause());
+        bindKey("R", "restart", () -> restart());
+
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowOpened(WindowEvent event) {
+                if (game.getState() == GameState.RUNNING) {
+                    gravity.start();
+                }
+            }
+        });
+
+
+        
+        refresh();
+        pack();
+        setMinimumSize(getSize());
+        setLocationRelativeTo(null);
+    }
+
     private JPanel createSidebar() {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
