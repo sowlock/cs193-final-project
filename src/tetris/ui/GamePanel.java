@@ -27,10 +27,13 @@ public class GamePanel extends JPanel {
         setBackground(BOARD_COLOR);
     }
 
+    // Painting only reads state: Swing may repaint for resizing or exposure, so advancing 
+    // gameplay here would make speed depend on window activity.
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
+        // Use the smaller dimension to preserve square cells when resizing.
         int size = Math.min(getWidth() / Board.COLUMNS, getHeight() / Board.ROWS);
         if (size < 1) {
             return;
