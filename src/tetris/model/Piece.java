@@ -1,13 +1,11 @@
 package tetris.model;
 
-
 public class Piece {
     private final Tetromino type;
     private int row;
     private int column;
     private int rotation;
 
-    /** starts the shape in rotation zero at the given board position. */
     public Piece(Tetromino type, int row, int column) {
         if (type == null) {
             throw new IllegalArgumentException("Piece type cannot be null.");
@@ -38,23 +36,22 @@ public class Piece {
         return rotation;
     }
 
-    
     public int[][] getCells() {
         return type.getCells(rotation);
     }
 
-    
+    // Preview first so the engine can reject a rotation without changing state.
     public int[][] getNextRotationCells() {
         return type.getCells(type.nextRotation(rotation));
     }
 
-    
+    // The engine checks collisions before calling this; Piece has no board
+    // dependency and only represents a shape's position and orientation.
     public void move(int rowChange, int columnChange) {
         row += rowChange;
         column += columnChange;
     }
 
-    
     public void rotateClockwise() {
         rotation = type.nextRotation(rotation);
     }
