@@ -20,7 +20,6 @@ import javax.swing.Timer;
 import tetris.engine.GameEngine;
 import tetris.engine.GameState;
 
-
 public class GameFrame extends JFrame {
     private static final int FALL_INTERVAL_MS = 500;
 
@@ -39,7 +38,8 @@ public class GameFrame extends JFrame {
         stateLabel = new JLabel();
         pauseButton = new JButton("Pause");
 
-        
+        // Swing timers and key bindings run on the event dispatch thread,
+        // keeping engine updates and painting serialized without extra locks.
         gravity = new Timer(FALL_INTERVAL_MS, event -> {
             game.tick();
             refresh();
@@ -68,8 +68,6 @@ public class GameFrame extends JFrame {
             }
         });
 
-
-        
         refresh();
         pack();
         setMinimumSize(getSize());
@@ -100,7 +98,7 @@ public class GameFrame extends JFrame {
         sidebar.add(new JLabel("Gravity: 0.5 seconds"));
         sidebar.add(Box.createVerticalStrut(24));
 
-        
+        // keep arrow keys controlling the game after the player clicks a button.
         pauseButton.setFocusable(false);
         pauseButton.addActionListener(event -> togglePause());
         sidebar.add(pauseButton);
@@ -113,6 +111,7 @@ public class GameFrame extends JFrame {
         return sidebar;
     }
 
+    // Window-wide bindings keep controls working without relying on panel focus.
     private void bindKey(String key, String name, Runnable action) {
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
                 .put(KeyStroke.getKeyStroke(key), name);
@@ -159,6 +158,7 @@ public class GameFrame extends JFrame {
         gamePanel.repaint();
     }
 
+    // Stop background callbacks even when the window is closed programmatically.
     @Override
     public void dispose() {
         gravity.stop();
