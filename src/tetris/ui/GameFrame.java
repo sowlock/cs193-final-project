@@ -12,6 +12,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -21,7 +22,8 @@ import tetris.engine.GameEngine;
 import tetris.engine.GameState;
 
 public class GameFrame extends JFrame {
-    private static final int FALL_INTERVAL_MS = 500;
+    private static final int NORMAL_FALL_INTERVAL_MS = 500;
+    private static final int HARD_FALL_INTERVAL_MS = 300;
 
     private final GameEngine game;
     private final GamePanel gamePanel;
@@ -40,7 +42,7 @@ public class GameFrame extends JFrame {
 
         // Swing timers and key bindings run on the event dispatch thread,
         // keeping engine updates and painting serialized without extra locks.
-        gravity = new Timer(FALL_INTERVAL_MS, event -> {
+        gravity = new Timer(NORMAL_FALL_INTERVAL_MS, event -> {
             game.tick();
             refresh();
         });
@@ -95,7 +97,19 @@ public class GameFrame extends JFrame {
         sidebar.add(new JLabel("P: pause / resume"));
         sidebar.add(new JLabel("R: restart"));
         sidebar.add(Box.createVerticalStrut(12));
-        sidebar.add(new JLabel("Gravity: 0.5 seconds"));
+        sidebar.add(new JLabel("Difficulty:"));
+        JComboBox<String> difficulty = new JComboBox<>(new String[] {
+            "Normal - 0.5 seconds", "Hard - 0.3 seconds"
+        });
+        difficulty.setMaximumSize(new Dimension(190, 30));
+        // arrow keys remain game controls after selecting a difficulty.
+        difficulty.setFocusable(false);
+        difficulty.addActionListener(event -> {
+            int interval = difficulty.getSelectedIndex() == 0
+                    ? NORMAL_FALL_INTERVAL_MS : HARD_FALL_INTERVAL_MS;
+            changeFallInterval(interval);
+        });
+        sidebar.add(difficulty);
         sidebar.add(Box.createVerticalStrut(24));
 
         // keep arrow keys controlling the game after the player clicks a button.
@@ -132,6 +146,14 @@ public class GameFrame extends JFrame {
             gravity.stop();
         }
         refresh();
+    }
+
+    private void changeFallInterval(int interval) {
+        gravity.setDelay(interval);
+        gravity.setInitialDelay(interval);
+        if (game.getState() == GameState.RUNNING && isShowing()) {
+            gravity.restart();
+        }
     }
 
     private void restart() {
