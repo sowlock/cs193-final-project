@@ -1,6 +1,6 @@
 package tetris.model;
 
-/** the five shapes */
+/** The five shapes */
 public enum Tetromino {
     I(new int[][][] {
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}},
@@ -38,13 +38,13 @@ public enum Tetromino {
         return rotations.length;
     }
 
-    /** returns the next state */
     public int nextRotation(int rotation) {
         checkRotation(rotation);
         return (rotation + 1) % rotations.length;
     }
 
-    
+    // Return a copy because enum definitions are shared by every piece.
+    // A caller changing an array must not change future pieces of this type.
     public int[][] getCells(int rotation) {
         checkRotation(rotation);
         int[][] copy = new int[4][2];
