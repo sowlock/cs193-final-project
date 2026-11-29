@@ -5,6 +5,8 @@ import tetris.model.Board;
 import tetris.model.Piece;
 import tetris.model.Tetromino;
 
+// Both interfaces (terminal 1.0 version, GUI 2.0 version) call these rules; the engine has no input, drawing, or timer
+// dependency. Each interface is responsible for scheduling and serializing calls.
 public class GameEngine {
     private final Board board;
     private final Random random;
@@ -33,12 +35,12 @@ public class GameEngine {
         return score;
     }
 
-    
     public char getBoardCell(int row, int column) {
         return board.getCell(row, column);
     }
 
-    
+    // Give renderers a snapshot so they cannot bypass collision checks by
+    // modifying the engine's active piece. A blocked spawn returns null.
     public Piece getActivePiece() {
         if (activePiece == null) {
             return null;
@@ -72,13 +74,12 @@ public class GameEngine {
         return true;
     }
 
- 
-
+    // Clear and score before spawning: removing rows may free the spawn area.
     private void lockPiece() {
         board.placePiece(activePiece.getCells(), activePiece.getRow(),
                 activePiece.getColumn(), activePiece.getSymbol());
         int cleared = board.clearFullRows();
-        switch (cleared) {
+        switch (cleared) { // rows cleared
             case 1: score += 100; break;
             case 2: score += 300; break;
             case 3: score += 500; break;
@@ -88,6 +89,8 @@ public class GameEngine {
         spawnPiece();
     }
 
+    // Center using the shape's actual width, since the five shapes differ.
+    // A blocked spawn ends the game without overwriting existing blocks.
     private void spawnPiece() {
         Tetromino[] types = Tetromino.values();
         Tetromino type = types[random.nextInt(types.length)];
@@ -125,7 +128,9 @@ public class GameEngine {
         return true;
     }
 
-public void tick() {
+    // Both gravity and soft drop use this path to share immediate lock rules.
+    // Sideways collisions never lock a piece; only a blocked downward step does.
+    public void tick() {
         if (state != GameState.RUNNING) {
             return;
         }
@@ -134,11 +139,9 @@ public void tick() {
         }
     }
 
-    
     public void softDrop() {
         tick();
     }
-
 
     public void restart() {
         board.clear();
