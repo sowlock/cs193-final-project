@@ -13,7 +13,7 @@ Eisenhower Matrix and MVP
   - A desktop GUI displaying the board, score, and game state, with keyboard controls. "checked"
   - Pause/resume so the player can stop and continue a session. "checked"
 
-2.0: finished building game frame's basic method, now building game frame's constructor.
+2.0: Finished building Tetris. Game is now runnable on a window.
 
 - Important & Not Urgent — Schedule (Version 2.0+):
   - A next-piece preview.
