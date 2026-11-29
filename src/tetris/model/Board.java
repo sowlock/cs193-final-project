@@ -1,6 +1,6 @@
 package tetris.model;
 
-/** stores landed blocks  */
+/** Stores landed blocks separately so moving a piece never erases the board. */
 public class Board {
     public static final int ROWS = 20;
     public static final int COLUMNS = 10;
@@ -13,7 +13,6 @@ public class Board {
         clear();
     }
 
-    /** empties the board  */
     public void clear() {
         for (int row = 0; row < ROWS; row++) {
             for (int column = 0; column < COLUMNS; column++) {
@@ -39,8 +38,8 @@ public class Board {
         return cells[row][column];
     }
 
-
-
+    // Check proposed coordinates without mutating the board, so rejected moves
+    // and rotations need no rollback. Offsets are {row, column} pairs.
     public boolean canPlace(int[][] offsets, int row, int column) {
         for (int i = 0; i < offsets.length; i++) {
             int cellRow = row + offsets[i][0];
@@ -66,12 +65,13 @@ public class Board {
         }
     }
 
-    /** removes full row */
+    // Compact from bottom to top: surviving rows move only into rows already examined, 
+    // so no unread blocks are overwritten. Skipping full rows also handles adjacent 
+    // or separated full rows in the same pass.
     public int clearFullRows() {
         int cleared = 0;
         int destination = ROWS - 1;
 
-        
         for (int row = ROWS - 1; row >= 0; row--) {
             boolean full = true;
             for (int column = 0; column < COLUMNS; column++) {
@@ -91,6 +91,7 @@ public class Board {
             }
         }
 
+        // Compaction leaves old values at the top; clear them to avoid duplicates.
         for (int row = 0; row <= destination; row++) {
             for (int column = 0; column < COLUMNS; column++) {
                 cells[row][column] = EMPTY;
