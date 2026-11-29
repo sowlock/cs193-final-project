@@ -9,7 +9,6 @@ import tetris.engine.GameState;
 import tetris.model.Board;
 import tetris.model.Piece;
 
-
 public class ConsoleMain {
     private static final long FALL_INTERVAL_MS = 500;
     public static void main(String[] args) {
@@ -21,7 +20,8 @@ public class ConsoleMain {
         System.out.println("@: falling piece | letters: landed blocks | .: empty");
         System.out.println("Pieces fall automatically every 0.5 seconds.");
 
-        
+        // Scanner blocks while waiting for a line, so a separate timer handles
+        // gravity. Both paths lock on game to prevent overlapping state changes.
         Timer gravity = new Timer("tetris-gravity", true);
         boolean[] playing = {true};
         printBoard(game);
@@ -72,7 +72,8 @@ public class ConsoleMain {
         System.out.println("Thanks for playing!");
     }
 
-
+    // writing the active piece into Board would make
+    // it collide with itself and leave old cells behind when it moves.
     private static void printBoard(GameEngine game) {
         char[][] display = new char[Board.ROWS][Board.COLUMNS];
         for (int row = 0; row < Board.ROWS; row++) {
